@@ -34,8 +34,20 @@ printf 'synthetic private note\n' > "$workspace/.private/recovery.txt"
 printf 'excluded\n' > "$workspace/.scratch/probe"
 printf 'excluded\n' > "$workspace/.temp/probe"
 printf 'excluded\n' > "$workspace/node_modules/probe"
-openclaw agents add smutlord --workspace "$workspace" --non-interactive --json > "$TMPDIR/agent.json"
-jq -e '.agentId == "smutlord"' "$TMPDIR/agent.json" >/dev/null
+(
+  cd "$workspace"
+  # Initialize both stores without loading production integrations.
+  manifest=.agent-system/agent.yaml
+  mv "$manifest" "$TMPDIR/backup-agent-original.yaml"
+  trap 'mv "$TMPDIR/backup-agent-original.yaml" "$manifest"' EXIT
+  cat > "$manifest" <<'YAML'
+schema-version: 1
+agent:
+  id: smutlord
+  name: smutlord
+YAML
+  openclaw agent-system install --skip-setup
+)
 ```
 
 ## Testing
