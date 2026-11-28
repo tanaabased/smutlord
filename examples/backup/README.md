@@ -17,7 +17,7 @@ not activation of restored agent.
 ## Setup
 
 ```bash
-# should prepare a disposable smutlord checkout with synthetic private continuity
+# should prepare disposable smutlord checkout and initialize private storage
 set -euo pipefail
 workspace="$TMPDIR/smutlord-workspace"
 git clone --no-local "$GITHUB_WORKSPACE" "$workspace" >/dev/null 2>&1
@@ -26,6 +26,18 @@ git -C "$workspace" checkout -q --detach FETCH_HEAD
 test -f "$workspace/.agent-system/agent.yaml"
 grep -Fx -- '- Name: smutlord' "$workspace/IDENTITY.md" >/dev/null
 test ! -e "$workspace/BOOTSTRAP.md"
+(
+  cd "$workspace"
+  # Initialize stores without loading production credentials or setup.
+  mv .agent-system/agent.yaml "$TMPDIR/backup-agent.yaml"
+  trap 'mv "$TMPDIR/backup-agent.yaml" .agent-system/agent.yaml' EXIT
+  printf 'schema-version: 1\nagent:\n  id: smutlord\n  name: smutlord\n' > .agent-system/agent.yaml
+  openclaw agent-system install --skip-setup --json > "$TMPDIR/backup-install.json" || {
+    cat "$TMPDIR/backup-install.json" >&2
+    exit 1
+  }
+  jq -e '.agentId == "smutlord"' "$TMPDIR/backup-install.json" >/dev/null
+)
 mkdir -p "$workspace/memory" "$workspace/.private" "$workspace/.scratch" "$workspace/.temp" "$workspace/node_modules"
 printf 'synthetic continuity\n' > "$workspace/MEMORY.md"
 printf 'synthetic dreams\n' > "$workspace/DREAMS.md"
@@ -34,20 +46,6 @@ printf 'synthetic private note\n' > "$workspace/.private/recovery.txt"
 printf 'excluded\n' > "$workspace/.scratch/probe"
 printf 'excluded\n' > "$workspace/.temp/probe"
 printf 'excluded\n' > "$workspace/node_modules/probe"
-(
-  cd "$workspace"
-  # Initialize both stores without loading production integrations.
-  manifest=.agent-system/agent.yaml
-  mv "$manifest" "$TMPDIR/backup-agent-original.yaml"
-  trap 'mv "$TMPDIR/backup-agent-original.yaml" "$manifest"' EXIT
-  cat > "$manifest" <<'YAML'
-schema-version: 1
-agent:
-  id: smutlord
-  name: smutlord
-YAML
-  openclaw agent-system install --skip-setup
-)
 ```
 
 ## Testing
