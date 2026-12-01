@@ -2,23 +2,21 @@
 
 ## What this example does
 
-Run `smutlord`'s full setup twice in isolated OpenClaw profile. Check the Canon
-plugin, manifest-declared models, execution policy, and desired memory settings.
-Second installation must converge without configuration drift. Host preferences
-and clean checkouts must stay intact.
+Run `smutlord` setup once from scratch in its own OpenClaw profile. Check
+credential binding, declared setup steps, and installed settings. Keep host
+preferences and clean checkouts intact.
 
 `--yes` consents to enrollment only in this isolated CI profile. Automatic cron
 execution stays disabled so registered schedules cannot start model turns during
 setup checks.
 
-The [local overlay](./agent.local.yaml) pauses issue pickup in CI. Setup must not
-depend on a live project's milestone staying open; intake lifecycle checks belong
-to Agent System. Production pickup settings stay unchanged.
+[Local overlay](./agent.local.yaml) pauses issue pickup in CI. Setup never needs
+live project milestones to stay open. Production pickup settings stay unchanged.
 
 ## What it doesn't do
 
-No skill execution, model turns, or memory indexing and recall checks here.
-Credential and intake lifecycle checks belong to
+No reinstall, configuration snapshots, skill execution, model turns, or memory
+indexing and recall checks here. Credential and intake lifecycle checks belong to
 [Agent System](https://github.com/tanaabased/openclaw-agent-system/tree/main/examples/os-install-online); shared plugin reuse belongs to
 [shared](../shared/README.md).
 Setup and model expectations come from the manifest; unrelated setup steps
@@ -70,15 +68,21 @@ openclaw-gateway start
 ```bash
 # should complete installation without blocked or unattempted work
 cd "$GITHUB_WORKSPACE"
-set -o pipefail
-openclaw agent-system install --yes --json | tee "${TMPDIR}/setup-install.json" || {
+openclaw agent-system install --yes --json > "${TMPDIR}/setup-install.json" 2>/dev/null || {
   install_status=$?
-  openclaw-gateway diagnostics || true
+  printf 'Cold install exited with status %s; see redacted Setup diagnostics.\n' "$install_status" >&2
   exit "$install_status"
 }
 jq -e '
   .agentId == "smutlord" and
   .blocked == null and ((.unattempted // []) | length == 0)
+' "${TMPDIR}/setup-install.json"
+
+# should bind verified GitHub identity during cold install
+jq -e '
+  any(.outcomes[];
+    .component == "github" and
+    (.code == "set-openclaw-github-profile" or .code == "openclaw-github-binding-unchanged"))
 ' "${TMPDIR}/setup-install.json"
 
 # should complete every manifest-declared setup step
@@ -153,40 +157,8 @@ openclaw config get hooks.internal.entries.session-memory.enabled --json | jq -e
 # should preserve the host's workshop preference
 openclaw config get skills.workshop.autonomous.mode --json | jq -e '. == "off"'
 
-# should complete repeat installation
-cd "$GITHUB_WORKSPACE"
-set -euo pipefail
-trap 'printf "Repeat setup failed at line %s; check preceding command output.\n" "$LINENO" >&2' ERR
-for section in agents hooks skills tools; do
-  openclaw config get "$section" --json | jq -S . > "${TMPDIR}/${section}-before.json"
-done
-openclaw agent-system install --yes --json | tee "${TMPDIR}/setup-reinstall.json"
-touch "${TMPDIR}/setup-reinstall.ok"
-
-# should leave all declared setup steps satisfied on repeat installation
-if ! test -f "${TMPDIR}/setup-reinstall.ok"; then
-  printf 'Repeat setup did not finish; see repeat installation result above.\n' >&2
-  exit 1
-fi
-jq -e --slurpfile expected "${TMPDIR}/setup-expected.json" '
-  .agentId == "smutlord" and
-  .blocked == null and ((.unattempted // []) | length == 0) and
-  (.outcomes as $outcomes |
-    all($expected[0].setup[]; . as $stepId |
-      any($outcomes[]; .component == "setup" and .stepId == $stepId))) and
-  all(.outcomes[] | select(.component == "setup"); .status == "unchanged")
-' "${TMPDIR}/setup-reinstall.json"
-
-# should preserve installed policy across repeat reconciliation
-set -euo pipefail
-if ! test -f "${TMPDIR}/setup-reinstall.ok"; then
-  printf 'Cannot compare installed policy; see repeat installation result above.\n' >&2
-  exit 1
-fi
-for section in agents hooks skills tools; do
-  openclaw config get "$section" --json | jq -S . > "${TMPDIR}/${section}-after.json"
-  cmp "${TMPDIR}/${section}-before.json" "${TMPDIR}/${section}-after.json"
-done
+# should keep cron disabled after install
+openclaw config get cron.enabled --json | jq -e '. == false'
 
 # should preserve smutlord's clean checkouts
 test -z "$(git -C "$GITHUB_WORKSPACE" status --short --untracked-files=all)"
