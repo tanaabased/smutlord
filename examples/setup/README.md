@@ -56,7 +56,6 @@ cd "$GITHUB_WORKSPACE"
 test ! -e "$HOME/tanaab/canon"
 openclaw plugins list --json | jq -e 'all(.plugins[]; .id != "codex")'
 openclaw config set hooks.internal.entries.session-memory.enabled true --strict-json
-openclaw config set skills.workshop.autonomous.mode '"off"' --strict-json
 
 # should start isolated Gateway for consented enrollment verification
 openclaw config set cron.enabled false --strict-json
@@ -154,8 +153,8 @@ openclaw config get agents.entries.smutlord.memory.search.store.vector --json | 
 # should preserve the host's memory hook preference
 openclaw config get hooks.internal.entries.session-memory.enabled --json | jq -e '. == true'
 
-# should preserve the host's workshop preference
-openclaw config get skills.workshop.autonomous.mode --json | jq -e '. == "off"'
+# should leave Workshop mode at its OpenClaw default
+jq -e '(.plugins.entries["skill-workshop"].config.autonomous // {}) | has("mode") | not' "$OPENCLAW_CONFIG_PATH"
 
 # should keep cron disabled after install
 openclaw config get cron.enabled --json | jq -e '. == false'
