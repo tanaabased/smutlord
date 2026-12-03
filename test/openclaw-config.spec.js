@@ -96,14 +96,14 @@ describe('lib/setup/openclaw-config', () => {
     ]) {
       const current = buildPatch();
       current.hooks = { internal: { entries: { 'session-memory': { enabled } } } };
+      current.plugins = { entries: { 'skill-workshop': { config: { autonomous: { mode } } } } };
       current.skills = {
-        workshop: { autonomous: { mode } },
         load: { extraDirs: ['~/tanaab/canon/skills', '/opt/shared-skills'] },
       };
       const original = structuredClone(current);
       const patch = buildPatch(current);
       assert.equal(patch.hooks, undefined);
-      assert.equal(patch.skills.workshop, undefined);
+      assert.equal(patch.plugins, undefined);
       assert.deepEqual(patch.skills.load.extraDirs, ['/opt/shared-skills']);
       assert.deepEqual(current, original);
       current.skills.load.extraDirs = ['/opt/shared-skills'];

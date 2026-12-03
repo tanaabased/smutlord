@@ -2,6 +2,7 @@ name: Example Tests
 
 on:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,11 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example:
-          - workspace
-          - setup
-          - shared
-          - backup
+        example: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["backup"]' || '["workspace","setup","shared"]') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -50,7 +47,7 @@ jobs:
           # Preserve the action-installed OpenClaw's position on PATH.
           leia "examples/${{ matrix.example }}/README.md" --retry 0
       - name: RUNNING A LEVEL THREE DIAGNOSTICS
-        if: failure()
+        if: ${{ failure() && matrix.example != 'setup' }}
         shell: bash
         run: |
           if [[ -d "${OPENCLAW_WORKSPACE:-}" ]]; then
@@ -58,31 +55,30 @@ jobs:
           else
             echo "No OpenClaw workspace was created; see the scenario failure output above."
           fi
-      - name: Report install and Gateway diagnostics
-        if: ${{ always() && matrix.example == 'setup' }}
+      - name: Report redacted Setup diagnostics
+        if: ${{ failure() && matrix.example == 'setup' }}
         continue-on-error: true
         shell: bash
         env:
-          TMPDIR: ${{ github.workspace }}/examples/${{ matrix.example }}/.tmp
-          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.SMUTLORDKEY }}
+          TMPDIR: ${{ github.workspace }}/examples/setup/.tmp
         run: |
-          for report in "$TMPDIR"/*install.json; do
-            test -f "$report" || continue
-            printf '\n::group::%s\n' "$(basename "$report")"
-            jq '{
-              outcomes: [.outcomes[]? | {component, stepId, status, code}],
-              warnings: [.warnings[]? | {component, code}],
-              blocked: (.blocked | if . == null then null else {component, code} end),
-              unattempted: [.unattempted[]? | {component, stepId, code}],
-              diagnostic
-            }' "$report" || printf 'Unable to parse %s\n' "$report" >&2
-            printf '::endgroup::\n'
-          done
-          if test -f "$TMPDIR/first-install-gateway.log"; then
-            printf '\n::group::Gateway immediately after first install\n'
-            cat "$TMPDIR/first-install-gateway.log"
-            printf '::endgroup::\n'
+          report="$TMPDIR/setup-install.json"
+          if [[ ! -s "$report" ]]; then
+            echo "No cold install report; check failed Leia block."
+            exit 0
           fi
-          printf '\n::group::Gateway after scenario\n'
-          openclaw-gateway diagnostics --debug
-          printf '::endgroup::\n'
+          if ! summary="$(jq -cse '
+            if length == 1 and (.[0] | type == "object") then .[0] else error("invalid report") end |
+            {
+              expectedAgent: (.agentId == "smutlord"),
+              blocked: (.blocked != null),
+              unattempted: ((.unattempted // []) | length),
+              warnings: ((.warnings // []) | length),
+              setupOutcomes: [.outcomes[]? | select(.component == "setup")] |
+                {reported: length, unsuccessful: map(select(.status != "updated" and .status != "unchanged")) | length}
+            }
+          ' "$report" 2>/dev/null)"; then
+            echo "Unreadable cold install report; check failed Leia block."
+            exit 0
+          fi
+          printf '%s\n' "$summary"

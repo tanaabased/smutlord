@@ -14,6 +14,10 @@ uploads, or retention pruning. Restored files do not prove restored agent can
 run. [Setup](../setup/README.md) covers fresh installation and configuration,
 not activation of restored agent.
 
+Run this drill from **Actions → Example Tests → Run workflow**. It uses
+synthetic data and needs no live credentials. Pull requests check backup
+policy and nightly upload logic without running this drill.
+
 ## Setup
 
 ```bash
@@ -54,6 +58,7 @@ printf 'excluded\n' > "$workspace/node_modules/probe"
 # should create a backup containing smutlord's private continuity and agent database
 set -euo pipefail
 workspace="$TMPDIR/smutlord-workspace"
+cmp -s "$GITHUB_WORKSPACE/.agent-system/agent.yaml" "$workspace/.agent-system/agent.yaml"
 node "$GITHUB_WORKSPACE/examples/backup/agent-state-fixture.mjs" seed "$TMPDIR/agent-database-path"
 database="$(cat "$TMPDIR/agent-database-path")"
 node "$GITHUB_WORKSPACE/examples/backup/agent-state-fixture.mjs" verify "$database"
