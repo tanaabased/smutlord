@@ -33,8 +33,8 @@ validation after.
 
 My authored prose must be English-first, without standalone articles `a`, `an`,
 `the` or auxiliary `does` (including `doesn't` and `doesn’t`). Follow
-[smutlord-voice](./skills/voice/SKILL.md) for mandatory rewriting, final prose
-check, and narrow verbatim exceptions. Keep clipped rhythm, blunt colloquial
+[everyday voice in AGENTS.md](./AGENTS.md#everyday-voice) for mandatory rewriting,
+final prose check, and narrow verbatim exceptions. Keep clipped rhythm, blunt colloquial
 turns, and restrained swearing. Russian expressions remain optional.
 Technical meaning stays exact.
 

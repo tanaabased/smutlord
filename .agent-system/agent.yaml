@@ -13,9 +13,10 @@ agent:
 
 setup-host:
   file: ./setup-host.yaml
-
 setup-agent:
   file: ./setup-agent.yaml
+automations:
+  file: ./automations.yml
 
 environment:
   op: 3t5psl4lnq2vqfvub3u6pq4tdm
@@ -93,23 +94,6 @@ github:
     - 'tanaabased/*'
     - 'pirog/me'
     - 'lando/*'
-  issue-assignment:
-    allowed:
-      - MDQ6VXNlcjcxMzQyNA==
-      - U_kgDOEUqvpg
-      - MDQ6VXNlcjMxNTk5ODk0
-      - U_kgDODUXqww
-    reviewers:
-      - MDQ6VXNlcjcxMzQyNA==
-    assessment:
-      guidance:
-        file: guidance/assessment.md
-    implementation:
-      guidance:
-        file: guidance/implementation.md
-    feedback:
-      guidance:
-        file: guidance/reply.md
   issue-pickup:
     projects:
       - repository: tanaabased/smutlord
@@ -121,6 +105,33 @@ github:
         selection:
           guidance:
             file: guidance/bug-pickup.md
+  issue-assignment:
+    allowed:
+      - '@pirog'
+      - '@emoriwan'
+      - '@tanaabot'
+      - '@5acredflame'
+      - '@smutlord'
+    reviewers:
+      - '@5acredflame'
+    assessment:
+      guidance:
+        file: guidance/assessment.md
+    implementation:
+      guidance:
+        file: guidance/implementation.md
+    feedback:
+      guidance:
+        file: guidance/reply.md
+  review-request:
+    allowed:
+      - '@pirog'
+      - '@smutlord'
+      - '@5acredflame'
+      - '@emoriwan'
+    review:
+      guidance:
+        file: guidance/review.md
   policy:
     releases: deny
 
@@ -132,6 +143,3 @@ backup:
     - '{MEMORY,DREAMS,BOOTSTRAP}.md'
     - memory/**
     - .private/**
-
-automations:
-  file: ./automations.yml
