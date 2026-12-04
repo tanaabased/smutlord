@@ -2,6 +2,20 @@
 
 This file applies to `examples/**`. Scenario README files are executable Leia specifications that run on fresh GitHub-hosted runners.
 
+## CI Ownership
+
+- Pull requests run [workspace registration](./workspace/README.md) without
+  credentials and [setup](./setup/README.md) with one real credential-backed
+  `smutlord` install. [Recovery](./backup/README.md) runs only through manual
+  dispatch and uses synthetic data.
+- Keep Agent System and OpenClaw behavior in upstream suites unless needed to
+  prove this workspace's own flow. Config unit tests protect existing host
+  preferences; examples do not pin Workshop defaults.
+- [Example Tests](../.github/workflows/pr-examples-tests.yml) owns runner setup,
+  scenario selection, and failure reporting. Scope credentials to setup. Start
+  triage at first failed step or Leia block; one follow-up summary reports safe
+  install evidence without dumping raw reports or logs.
+
 ## Scope and Placement
 
 - Begin each scenario README with “What this example does” and “What it doesn't do” sections. State the single user-visible outcome, the critical properties it proves, and nearby exclusions. Link existing owners where useful; keep scope concise rather than listing every assertion.
@@ -15,7 +29,10 @@ This file applies to `examples/**`. Scenario README files are executable Leia sp
 
 - Keep one user-visible flow per scenario and one behavior per `# should ...` block.
 - Treat blank-line-separated Leia blocks as separate scripts; do not rely on variables, functions, or working-directory changes persisting between blocks.
-- Use the fresh runner's default OpenClaw profile unless profile behavior is the scenario contract.
+- Use default OpenClaw paths on fresh runners unless scenario needs profile
+  isolation. Keep explicit lowercase CI profile until
+  [Actions #76](https://github.com/tanaabased/actions/issues/76) ships in
+  `setup-openclaw@v1`. Then omit `profile` and verify default paths in hosted runs.
 - Run real public OpenClaw commands and keep model authentication, Gateway startup, channels, and host setup out of credential-free scenarios.
 - The workspace scenario uses the checked-out repository directly. OpenClaw may create the ignored `openclaw-workspace-state.json` marker, but no tracked or unignored workspace files may change.
 - Keep runtime output under the scenario's `TMPDIR` and do not commit generated OpenClaw state, sessions, configuration, or credentials.

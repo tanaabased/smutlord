@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["backup"]' || '["workspace","setup","shared"]') }}
+        example: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["backup"]' || '["workspace","setup"]') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -27,6 +27,7 @@ jobs:
         uses: tanaabased/actions/setup-openclaw@v1
         with:
           agent-system: github:tanaabased/openclaw-agent-system#main
+          # Keep lowercase isolation until Actions #76 ships in setup-openclaw@v1.
           profile: ci-smutlord-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.example }}
       - name: Set up Bun
         uses: tanaabased/actions/setup-bun@v1
@@ -46,39 +47,40 @@ jobs:
           mkdir -p "$TMPDIR"
           # Preserve the action-installed OpenClaw's position on PATH.
           leia "examples/${{ matrix.example }}/README.md" --retry 0
-      - name: RUNNING A LEVEL THREE DIAGNOSTICS
-        if: ${{ failure() && matrix.example != 'setup' }}
-        shell: bash
-        run: |
-          if [[ -d "${OPENCLAW_WORKSPACE:-}" ]]; then
-            openclaw-diagnostics
-          else
-            echo "No OpenClaw workspace was created; see the scenario failure output above."
-          fi
-      - name: Report redacted Setup diagnostics
-        if: ${{ failure() && matrix.example == 'setup' }}
+      - name: Report example failure
+        if: failure()
         continue-on-error: true
         shell: bash
         env:
-          TMPDIR: ${{ github.workspace }}/examples/setup/.tmp
+          EXAMPLE: ${{ matrix.example }}
         run: |
-          report="$TMPDIR/setup-install.json"
-          if [[ ! -s "$report" ]]; then
-            echo "No cold install report; check failed Leia block."
+          echo "Check first failed step or Leia block for $EXAMPLE."
+          if [[ "$EXAMPLE" != setup ]]; then
             exit 0
           fi
+
+          report="$GITHUB_WORKSPACE/examples/setup/.tmp/setup-install.json"
+          if [[ ! -s "$report" ]]; then
+            echo "No cold install report. Check setup output above."
+            exit 0
+          fi
+          # Keep structured identifiers and counts only. Never print raw install output.
           if ! summary="$(jq -cse '
+            def identifier:
+              if type == "string" and test("\\A[a-zA-Z][a-zA-Z0-9_-]{0,127}\\z") then . else null end;
             if length == 1 and (.[0] | type == "object") then .[0] else error("invalid report") end |
             {
               expectedAgent: (.agentId == "smutlord"),
-              blocked: (.blocked != null),
+              blocked: (if .blocked == null then null else
+                (.blocked | {component: (.component | identifier), code: (.code | identifier), stepId: (.stepId | identifier)})
+              end),
               unattempted: ((.unattempted // []) | length),
               warnings: ((.warnings // []) | length),
               setupOutcomes: [.outcomes[]? | select(.component == "setup")] |
                 {reported: length, unsuccessful: map(select(.status != "updated" and .status != "unchanged")) | length}
             }
           ' "$report" 2>/dev/null)"; then
-            echo "Unreadable cold install report; check failed Leia block."
+            echo "Unreadable cold install report. Check setup output above."
             exit 0
           fi
           printf '%s\n' "$summary"

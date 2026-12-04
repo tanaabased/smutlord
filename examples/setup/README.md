@@ -3,8 +3,7 @@
 ## What this example does
 
 Run `smutlord` setup once from scratch in its own OpenClaw profile. Check
-credential binding, declared setup steps, and installed settings. Keep host
-preferences and clean checkouts intact.
+credential binding, declared setup steps, installed settings, and clean checkouts.
 
 `--yes` consents to enrollment only in this isolated CI profile. Automatic cron
 execution stays disabled so registered schedules cannot start model turns during
@@ -17,8 +16,9 @@ live project milestones to stay open. Production pickup settings stay unchanged.
 
 No reinstall, configuration snapshots, skill execution, model turns, or memory
 indexing and recall checks here. Credential and intake lifecycle checks belong to
-[Agent System](https://github.com/tanaabased/openclaw-agent-system/tree/main/examples/os-install-online); shared plugin reuse belongs to
-[shared](../shared/README.md).
+[Agent System](https://github.com/tanaabased/openclaw-agent-system/tree/main/examples/os-install-online).
+Workshop and host memory hook preferences stay host-owned; config unit tests
+cover preservation.
 Setup and model expectations come from the manifest; unrelated setup steps
 need not stay in a particular order. Online memory health belongs to Doctor,
 not a `memory status` probe against the running Gateway.
@@ -27,7 +27,10 @@ not a `memory status` probe against the running Gateway.
 
 ```bash
 # should store smutlord's 1password service account credential in the isolated profile
-test -n "${OP_SERVICE_ACCOUNT_TOKEN:-}"
+test -n "${OP_SERVICE_ACCOUNT_TOKEN:-}" || {
+  printf 'Missing SMUTLORDKEY credential for setup.\n' >&2
+  exit 1
+}
 openclaw agent-system credentials set op --from-env
 
 # should prepare smutlord's checked-out workspace
@@ -49,13 +52,12 @@ bun --eval '
   console.log(JSON.stringify({ setup, models: manifest.models, runtime: manifest.agent.runtime }));
 ' > "${TMPDIR}/setup-expected.json"
 
-# should prepare fresh setup with existing host preferences before Gateway starts
+# should check fresh-install prerequisites before Gateway starts
 set -euo pipefail
 trap 'printf "Setup fixture preparation failed at line %s; check preceding command output.\n" "$LINENO" >&2' ERR
 cd "$GITHUB_WORKSPACE"
 test ! -e "$HOME/tanaab/canon"
 openclaw plugins list --json | jq -e 'all(.plugins[]; .id != "codex")'
-openclaw config set hooks.internal.entries.session-memory.enabled true --strict-json
 
 # should start isolated Gateway for consented enrollment verification
 openclaw config set cron.enabled false --strict-json
@@ -69,7 +71,7 @@ openclaw-gateway start
 cd "$GITHUB_WORKSPACE"
 openclaw agent-system install --yes --json > "${TMPDIR}/setup-install.json" 2>/dev/null || {
   install_status=$?
-  printf 'Cold install exited with status %s; see redacted Setup diagnostics.\n' "$install_status" >&2
+  printf 'Cold install exited with status %s; check Report example failure for safe install evidence.\n' "$install_status" >&2
   exit "$install_status"
 }
 jq -e '
@@ -149,12 +151,6 @@ test -f "$EXPECTED_VECTOR_EXTENSION"
 openclaw config get agents.entries.smutlord.memory.search.store.vector --json | jq -e \
   --arg extension "$EXPECTED_VECTOR_EXTENSION" \
   '.enabled == true and .extensionPath == $extension'
-
-# should preserve the host's memory hook preference
-openclaw config get hooks.internal.entries.session-memory.enabled --json | jq -e '. == true'
-
-# should leave Workshop mode at its OpenClaw default
-jq -e '(.plugins.entries["skill-workshop"].config.autonomous // {}) | has("mode") | not' "$OPENCLAW_CONFIG_PATH"
 
 # should keep cron disabled after install
 openclaw config get cron.enabled --json | jq -e '. == false'
