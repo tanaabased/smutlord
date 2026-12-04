@@ -53,22 +53,59 @@ bun install --frozen-lockfile --ignore-scripts
 
 # Use agent's managed SSH identity for repository work.
 git remote set-url origin git@github.com:tanaabased/smutlord.git
+```
 
-# Store 1Password service account token at masked prompt.
+### Bootstrap and register
+
+Store your 1Password service account token at Agent System's masked prompt.
+Install uses this credential to resolve workspace secrets. It cannot sign
+`smutlord` in to OpenAI.
+
+Start your local Gateway before Install so Install can reconcile schedules. Install
+registers `smutlord` with OpenClaw if missing. Confirm `smutlord` appears in
+`openclaw agents list` before configuring its provider account.
+
+```sh
 openclaw agent-system credentials set op
-
-# Validate manifest, then accept and run declared setup.
 openclaw agent-system validate
 openclaw agent-system install --yes
+openclaw agents list
+```
 
-# Authorize agent to use selected provider profile.
-# NOTE: Adapt Tanaab's OpenAI example to your provider/account and model configuration.
-openclaw models auth login --device-code --agent smutlord --profile-id openai:smutlord
-openclaw models auth order set --agent smutlord openai:smutlord
+### Sign in and set profile order with Gateway stopped
 
-# Check installed state and Google account, then confirm GitHub identity.
+[Stop your local Gateway](https://docs.openclaw.ai/cli/gateway) through its
+service manager and wait for it to exit. Named sign-in with `--profile-id`
+and per-agent profile ordering both require offline access. Sign in first,
+then set profile order using that saved profile.
+Adapt this OpenAI example to your provider, account, and model configuration.
+
+```sh
+openclaw models auth login --provider openai --device-code --agent smutlord --profile-id openai:smutlord
+openclaw models auth order set --provider openai --agent smutlord openai:smutlord
+```
+
+### Start Gateway and verify first reply
+
+Start your Gateway again. If Install reported `automation-sync-deferred`,
+scheduler state was not checked or changed. From this checkout, run
+`openclaw agent-system automations sync` with Gateway running instead of
+repeating setup. For managed job model changes, update
+[agent.yaml](./.agent-system/agent.yaml) and sync; do not edit models directly on
+saved jobs.
+
+```sh
 openclaw agent-system doctor
+openclaw agent-system automations list
 openclaw agent-system tool gh -- api user --jq .login
+```
+
+Doctor checks installed readiness and drift. Automation list checks saved
+schedules, not job execution. Neither proves `smutlord` can answer. Send one
+prompt through your running Gateway and confirm `smutlord` replies.
+
+```sh
+openclaw agent --agent smutlord --message 'Reply with ready. Do not use tools.'
 ```
 
 For configuration changes and readiness checks, use
