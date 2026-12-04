@@ -87,10 +87,14 @@ openclaw models auth order set --provider openai --agent smutlord openai:smutlor
 
 ### Start Gateway and verify first reply
 
-Start your Gateway again. If Install reported `automation-sync-deferred`,
-scheduler state was not checked or changed. From this checkout, run
-`openclaw agent-system automations sync` with Gateway running instead of
-repeating setup. For managed job model changes, update
+After sign-in and profile ordering, start your Gateway again. If Install reported
+`automation-sync-deferred` or skipped any job because its model was not ready,
+run `openclaw agent-system automations sync` from this checkout with Gateway
+running instead of repeating setup. Install can finish without saving
+`russian-roulette` when model credentials are missing, even if Gateway was
+running during Install.
+
+For managed job model changes, update
 [agent.yaml](./.agent-system/agent.yaml) and sync; do not edit models directly on
 saved jobs.
 
@@ -100,9 +104,11 @@ openclaw agent-system automations list
 openclaw agent-system tool gh -- api user --jq .login
 ```
 
-Doctor checks installed readiness and drift. Automation list checks saved
-schedules, not job execution. Neither proves `smutlord` can answer. Send one
-prompt through your running Gateway and confirm `smutlord` replies.
+Doctor checks installed readiness and drift. In automation list, confirm
+`russian-roulette` is saved and enabled. Listing jobs never creates missing
+schedules or proves they ran. Separately, send one prompt through your running
+Gateway and confirm `smutlord` replies. That reply cannot confirm scheduler
+readiness.
 
 ```sh
 openclaw agent --agent smutlord --message 'Reply with ready. Do not use tools.'
