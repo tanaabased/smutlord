@@ -7,9 +7,8 @@
   "repository": "https://github.com/tanaabased/smutlord",
   "bugs": "https://github.com/tanaabased/smutlord/issues",
   "homepage": "https://github.com/tanaabased/smutlord",
-  "packageManager": "bun@1.4.4",
   "engines": {
-    "bun": ">=1.4.4 <1.5.0",
+    "bun": ">=1.4.0",
     "node": ">=24.22.1 <25.0.0 || >=26.12.1 <27.0.0"
   },
   "private": true,
@@ -24,7 +23,7 @@
     "eslint-config-prettier": "^10.1.9",
     "globals": "^17.14.0",
     "mocha": "^12.0.3",
-    "openclaw": "2026.11.12",
+    "openclaw": "2026.12.9",
     "prettier": "^3.10.1"
   },
   "scripts": {
