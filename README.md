@@ -111,8 +111,8 @@ Ask `smutlord` to run Russian Roulette on demand. Manual results stay in your
 current chat; Sunday results go to RUSSIAN ROULETTE under REPORTS. Manual runs
 cannot publish issues without separate authority.
 
-During setup, `smutlord` automatically installs and enables Canon’s `tanaab`
-OpenClaw plugin, making [Canon skills](https://github.com/tanaabased/canon#skills) available.
+During setup, `smutlord` builds Canon’s `tanaab` plugin, links `~/tanaab/canon/dist`
+in OpenClaw, and enables [Canon skills](https://github.com/tanaabased/canon#skills).
 
 ## Automations
 

@@ -106,12 +106,16 @@ jq -e '
 test -d "$GITHUB_WORKSPACE/memory"
 test -f "$GITHUB_WORKSPACE/MEMORY.md"
 
-# should load the Canon plugin with a nonempty skill surface from the shared ssh checkout
+# should load Canon skills from linked plugin build
 git -C "$HOME/tanaab/canon" remote get-url origin | grep -Fx 'git@github.com:tanaabased/canon.git'
-openclaw plugins inspect tanaab --runtime --json | jq -e '
+openclaw plugins inspect tanaab --runtime --json | jq -e --arg dist "$HOME/tanaab/canon/dist" '
   .plugin.id == "tanaab" and
   .plugin.enabled == true and
-  (.install.acceptedSurface.skills | length) > 0
+  .plugin.status == "loaded" and
+  .plugin.rootDir == $dist and
+  .install.source == "path" and
+  .install.sourcePath == $dist and
+  (.install.acceptedSurface.skills | type == "array" and length > 0)
 '
 
 # should bind manifest-declared models and default effort to their runtime
