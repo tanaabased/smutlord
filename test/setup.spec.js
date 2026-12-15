@@ -60,49 +60,32 @@ describe('setup helper', () => {
     );
   });
 
-  it('should accept an enabled Canon plugin with any accepted skills', () => {
+  it('should accept only a loaded Canon dist link with a matching receipt and skills', () => {
     const canon = '/Users/smutlord/tanaab/canon';
-    assert.equal(
-      canonPluginInspectionHealthy(
-        {
-          plugin: { id: 'tanaab', enabled: true, status: 'loaded', rootDir: canon },
-          install: { acceptedSurface: { skills: ['./renamed-skills'] } },
-        },
-        canon,
-      ),
-      true,
-    );
-    assert.equal(
-      canonPluginInspectionHealthy(
-        {
-          plugin: { id: 'tanaab', enabled: true, status: 'loaded', rootDir: canon },
-          install: { acceptedSurface: { skills: [] } },
-        },
-        canon,
-      ),
-      false,
-    );
-    assert.equal(canonPluginInspectionHealthy(null, canon), false);
-    assert.equal(
-      canonPluginInspectionHealthy(
-        {
-          plugin: { id: 'tanaab', enabled: false, status: 'disabled', rootDir: canon },
-          install: { acceptedSurface: { skills: ['./skills'] } },
-        },
-        canon,
-      ),
-      false,
-    );
-    assert.equal(
-      canonPluginInspectionHealthy(
-        {
-          plugin: { id: 'tanaab', enabled: true, status: 'error', rootDir: canon },
-          install: { acceptedSurface: { skills: ['./skills'] } },
-        },
-        canon,
-      ),
-      false,
-    );
+    const dist = `${canon}/dist`;
+    const plugin = { id: 'tanaab', enabled: true, status: 'loaded', rootDir: dist };
+    const install = {
+      source: 'path',
+      sourcePath: dist,
+      acceptedSurface: { skills: ['./renamed-skills'] },
+    };
+    assert.equal(canonPluginInspectionHealthy({ plugin, install }, canon), true);
+
+    for (const [reason, inspection] of [
+      ['missing plugin', null],
+      ['wrong plugin', { plugin: { ...plugin, id: 'other' }, install }],
+      ['disabled plugin', { plugin: { ...plugin, enabled: false }, install }],
+      ['unloaded plugin', { plugin: { ...plugin, status: 'disabled' }, install }],
+      ['plugin error', { plugin: { ...plugin, status: 'error' }, install }],
+      ['checkout root', { plugin: { ...plugin, rootDir: canon }, install }],
+      ['missing receipt', { plugin }],
+      ['wrong source', { plugin, install: { ...install, source: 'npm' } }],
+      ['stale receipt', { plugin, install: { ...install, sourcePath: canon } }],
+      ['empty skills', { plugin, install: { ...install, acceptedSurface: { skills: [] } } }],
+      ['invalid skills', { plugin, install: { ...install, acceptedSurface: { skills: 'x' } } }],
+    ]) {
+      assert.equal(canonPluginInspectionHealthy(inspection, canon), false, reason);
+    }
   });
 
   it('should recognize only an explicitly unset config path', () => {

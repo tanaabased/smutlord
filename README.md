@@ -28,8 +28,9 @@ I like loud guitars. People using my code should have quieter day.
 ## Prerequisites
 
 1. Provision Mac with [Agentbox](https://github.com/tanaabased/agentbox#quickstart).
-2. Use dependencies and versions declared in [package.json](./package.json),
-   [.bun-version](./.bun-version), and [.node-version](./.node-version).
+2. Use Bun 1.4.0 or newer locally, Node.js from [.node-version](./.node-version),
+   and dependencies from [package.json](./package.json). CI pins Bun in
+   [.bun-version](./.bun-version).
 3. Configure environment sources and required variables in
    [agent.yaml](./.agent-system/agent.yaml), following Agent System's
    [credential setup](https://github.com/tanaabased/openclaw-agent-system/blob/main/CLI.md#credential-storage)
@@ -111,8 +112,8 @@ Ask `smutlord` to run Russian Roulette on demand. Manual results stay in your
 current chat; Sunday results go to RUSSIAN ROULETTE under REPORTS. Manual runs
 cannot publish issues without separate authority.
 
-During setup, `smutlord` automatically installs and enables Canon’s `tanaab`
-OpenClaw plugin, making [Canon skills](https://github.com/tanaabased/canon#skills) available.
+During setup, `smutlord` builds Canon’s `tanaab` plugin, links `~/tanaab/canon/dist`
+in OpenClaw, and enables [Canon skills](https://github.com/tanaabased/canon#skills).
 
 ## Automations
 
