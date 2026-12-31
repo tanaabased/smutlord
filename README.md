@@ -69,6 +69,11 @@ git remote set-url origin git@github.com:tanaabased/smutlord.git
 
 ### Bootstrap and register
 
+> [!IMPORTANT]
+> Setup enables shared Active Memory, memory search and cross-conversation recall
+> even when switched off. Other agents inheriting shared settings may gain
+> recall across their own private chats. Review host policy before Install.
+
 Store your 1Password service account token at Agent System's masked prompt.
 Install uses this credential to resolve workspace secrets. It cannot sign
 `smutlord` in to OpenAI.
