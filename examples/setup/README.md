@@ -86,21 +86,12 @@ jq -e '
     (.code == "set-openclaw-github-profile" or .code == "openclaw-github-binding-unchanged"))
 ' "${TMPDIR}/setup-install.json"
 
-# should complete every manifest-declared setup step
-jq -e --slurpfile expected "${TMPDIR}/setup-expected.json" '
-  .outcomes as $outcomes |
-  all($expected[0].setup[]; . as $stepId |
-    any($outcomes[]; .component == "setup" and .stepId == $stepId)) and
-  all(.outcomes[] | select(.component == "setup"); .status == "updated" or .status == "unchanged")
-' "${TMPDIR}/setup-install.json"
+# should run declared steps after installing Codex
+bun "$GITHUB_WORKSPACE/setup/check-install.js" "${TMPDIR}/setup-install.json" "${TMPDIR}/setup-expected.json"
 
-# should install the codex prerequisite before running host setup
-jq -e '
-  (.outcomes | to_entries) as $outcomes |
-  ([$outcomes[] | select(.value.component == "codex-plugin" and .value.code == "codex-plugin-installed" and .value.status == "created") | .key] | first) as $plugin |
-  ([$outcomes[] | select(.value.component == "setup") | .key] | first) as $setup |
-  $plugin != null and $setup != null and $plugin < $setup
-' "${TMPDIR}/setup-install.json"
+# should enable shared private recall
+openclaw config get memory.search --json | jq -e '.enabled and .rememberAcrossConversations'
+openclaw config get plugins.entries.active-memory --json | jq -e '.enabled and .config.enabled'
 
 # should create the private workspace memory files
 test -d "$GITHUB_WORKSPACE/memory"

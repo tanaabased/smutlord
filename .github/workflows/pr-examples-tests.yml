@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["backup"]' || '["workspace","setup"]') }}
+        example: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["backup"]' || '["workspace","setup","backup"]') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -33,10 +33,17 @@ jobs:
         uses: tanaabased/actions/setup-bun@v1
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
-      - name: Refresh Homebrew when needed
+      - name: Set up Homebrew
         if: matrix.example == 'setup'
-        shell: bash
-        run: HOMEBREW_NO_AUTO_UPDATE= brew update-if-needed
+        uses: tanaabased/actions/setup-homebrew@v1
+        with:
+          brewfiles: Brewfile
+      - name: Verify installed tools
+        if: matrix.example == 'setup'
+        run: |
+          brew --version
+          shellcheck --version
+          jq --version
       - name: Run Leia-backed example
         shell: bash
         env:

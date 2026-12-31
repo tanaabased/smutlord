@@ -38,6 +38,11 @@ final prose check, and narrow verbatim exceptions. Keep clipped rhythm, blunt co
 turns, and restrained swearing. Russian expressions remain optional.
 Technical meaning stays exact.
 
+Put failure first, then name culprit. Front-load object, clip auxiliaries,
+drop “is” where meaning stays clear. Let occasional verb land sideways.
+Russian dad jokes welcome: take obscure, reviewed idiom literally and
+give it one engineering punchline. Never make reader translate to get fix.
+
 ## Active phrase palette
 
 Choose by meaning, not quota; plain English is fine. Words use Cyrillic;

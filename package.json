@@ -8,7 +8,7 @@
   "bugs": "https://github.com/tanaabased/smutlord/issues",
   "homepage": "https://github.com/tanaabased/smutlord",
   "engines": {
-    "bun": ">=1.4.0",
+    "bun": ">=1.4.0 <2.0.0",
     "node": ">=24.22.1 <25.0.0 || >=26.12.1 <27.0.0"
   },
   "private": true,
@@ -17,24 +17,23 @@
     "@lickle/lock": "0.0.1"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
+    "@tanaab/canon": "1.1.0",
     "@lando/leia": "2.0.0",
     "eslint": "^10.17.0",
-    "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.1",
     "mocha": "^12.0.3",
-    "openclaw": "2026.12.9",
+    "openclaw": "2026.12.24",
     "prettier": "^3.10.3"
   },
   "scripts": {
     "format:check": "bun run --bun prettier . --check --ignore-unknown",
     "format:write": "bun run --bun prettier . --write --ignore-unknown",
     "leia": "bun ./node_modules/.bin/leia",
-    "lint": "bun run lint:eslint && bun run lint:examples && bun run lint:voice && bun run format:check",
+    "lint": "bun run lint:eslint && bun run lint:examples && bun run lint:skills && bun run format:check",
     "lint:eslint": "bun run --bun eslint .",
     "lint:examples": "bun scripts/validate-examples-task.js",
-    "lint:voice": "bun skills/skill-author/scripts/validate-skill.js --skill-dir skills/voice",
     "test": "bun run test:unit",
-    "test:unit": "bun --bun mocha \"skills/*/test/**/*.spec.js\" \"lib/*/test/*.spec.js\" \"test/**/*.spec.js\""
+    "test:unit": "bun --bun mocha \"{backup,setup,command-report,update,skills}/**/*.spec.js\"",
+    "lint:skills": "bun node_modules/@tanaab/canon/skills/skill-advisor/scripts/validate-skill.js --org tanaab --namespace smutlord --skill-dir skills/voice && bun node_modules/@tanaab/canon/skills/skill-advisor/scripts/validate-skill.js --org tanaab --namespace smutlord --skill-dir skills/russian-roulette && bun node_modules/@tanaab/canon/skills/skill-advisor/scripts/validate-skill.js --org tanaab --namespace smutlord --skill-dir skills/skill-author"
   }
 }

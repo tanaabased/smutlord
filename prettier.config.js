@@ -1,10 +1,1 @@
-export default {
-  printWidth: 100,
-  semi: true,
-  singleQuote: true,
-  trailingComma: 'all',
-  arrowParens: 'always',
-  bracketSpacing: true,
-  proseWrap: 'preserve',
-  endOfLine: 'lf',
-};
+export { default } from '@tanaab/canon/lint/prettier';

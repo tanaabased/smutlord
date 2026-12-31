@@ -1,9 +1,8 @@
 import { builtinModules } from 'node:module';
 
-import js from '@eslint/js';
+import canon from '@tanaab/canon/lint/eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
-import prettierConfig from 'eslint-config-prettier';
 
 const restrictedBuiltinImports = builtinModules
   // Bun includes its own modules here; only Node builtins require the node: prefix.
@@ -24,6 +23,7 @@ export default defineConfig([
     '**/node_modules/**',
     '**/.private/**',
     '**/.scratch/**',
+    '**/.tmp/**',
     '**/.worktrees/**',
     '**/temp/**',
     '**/cache/**',
@@ -35,8 +35,7 @@ export default defineConfig([
     '**/.vitepress/cache/**',
     '**/.vitepress/dist/**',
   ]),
-  js.configs.recommended,
-  prettierConfig,
+  ...canon,
   {
     files: ['**/*.{js,mjs}'],
     languageOptions: {
