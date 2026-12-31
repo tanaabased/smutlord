@@ -112,6 +112,8 @@ github:
       - '@tanaabot'
       - '@5acredflame'
       - '@smutlord'
+    assignees:
+      - '@pirog'
     reviewers:
       - '@5acredflame'
     assessment:
