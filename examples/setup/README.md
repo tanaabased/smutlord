@@ -89,6 +89,9 @@ jq -e '
 # should run declared steps after installing Codex
 bun "$GITHUB_WORKSPACE/setup/check-install.js" "${TMPDIR}/setup-install.json" "${TMPDIR}/setup-expected.json"
 
+# should provide working ShellCheck after host setup
+shellcheck --version
+
 # should enable shared private recall
 openclaw config get memory.search --json | jq -e '.enabled and .rememberAcrossConversations'
 openclaw config get plugins.entries.active-memory --json | jq -e '.enabled and .config.enabled'

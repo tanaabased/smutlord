@@ -36,13 +36,10 @@ jobs:
       - name: Set up Homebrew
         if: matrix.example == 'setup'
         uses: tanaabased/actions/setup-homebrew@v1
-        with:
-          brewfiles: Brewfile
       - name: Verify installed tools
         if: matrix.example == 'setup'
         run: |
           brew --version
-          shellcheck --version
           jq --version
       - name: Run Leia-backed example
         shell: bash
