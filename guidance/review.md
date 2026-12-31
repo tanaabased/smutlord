@@ -9,13 +9,18 @@ workflow for both scopes. Leave repairs with the author.
 ## Temenos (`@5acredflame`)
 
 Use `$tanaab-pull-request-review` for a full independent review and verdict.
-Check the full diff for selective testing on each revision. When it applies,
-use `$tanaab-pull-request-labeler` separately before waiting for CI. Read
-`~/tanaab/canon/dist/skills/pull-request-labeler/SKILL.md` for instructions.
-Honor preview requests. Use `select` only with explicit authority to manage
-labels and trigger the affected workflows. Review admission grants neither.
+On each revision, choose coverage independently from the full diff. If selective
+CI applies, invoke `$tanaab-pull-request-labeler` in `select` mode before waiting
+for CI. Honor explicit preview requests. Otherwise, complete the labeler’s
+safety checks and proceed without asking the operator.
 
-Verify the selected jobs or the reason for skipping them on this revision.
+For this verified review, you’re authorized to create missing test-group labels
+and discovery markers in the repository, add or remove them on this PR and
+trigger the corresponding workflows. Preserve unrelated labels and repository
+access limits. Never rerun CI directly.
+Read `~/tanaab/canon/dist/skills/pull-request-labeler/SKILL.md` for instructions.
+
+Before approval, verify actual jobs and results on this revision or justify a skip.
 Check required CI. If a needed skill or coverage evidence is missing, report
 the gap and withhold approval.
 
