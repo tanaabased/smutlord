@@ -134,6 +134,9 @@ github:
     review:
       guidance:
         file: guidance/review.md
+    feedback:
+      guidance:
+        file: guidance/reply.md
   policy:
     releases: deny
 
