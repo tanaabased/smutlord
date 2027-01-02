@@ -6,6 +6,10 @@
   even when switched off. Other agents inheriting shared settings may gain
   recall across their own private chats. Review host policy before Install. [#138](https://github.com/tanaabased/smutlord/issues/138)
 
+### Bug Fixes
+
+- Matched independent review feedback reply sign-offs to issue feedback reply sign-offs. [#140](https://github.com/tanaabased/smutlord/issues/140)
+
 ## v1.1.0 - [November 22, 2026](https://github.com/tanaabased/smutlord/releases/tag/v1.1.0)
 
 ### Features
