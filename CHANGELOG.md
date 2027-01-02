@@ -1,5 +1,7 @@
 ## {{ UNRELEASED_VERSION }} - [{{ UNRELEASED_DATE }}]({{ UNRELEASED_LINK }})
 
+## v1.2.0 - [January 2, 2027](https://github.com/tanaabased/smutlord/releases/tag/v1.2.0)
+
 ### Upgrade notes
 
 - Install [Agent System from `main`](https://github.com/tanaabased/openclaw-agent-system/blob/main/DEVELOPMENT.md#install-from-source) before upgrading because `v0.10.0` rejects `github.issue-assignment.assignees`.
