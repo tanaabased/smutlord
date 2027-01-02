@@ -9,27 +9,27 @@ Choose command you need and run it from installed checkout. This is cheat sheet,
 not script to run from top to bottom.
 
 ```sh
-# Validate manifest without applying changes.
+# validate manifest without applying changes.
 openclaw agent-system validate
 
-# Apply configuration changes and run setup.
-# Apply openclaw.patch.json through this installer, not directly.
+# apply configuration changes and run setup.
+# apply openclaw.patch.json through this installer, not directly.
 openclaw agent-system install --yes
 
-# Check current readiness and drift without applying repairs.
+# check current readiness and drift without applying repairs.
 openclaw agent-system doctor
 
-# Reconcile configured components; skip all setup checks and tasks.
-# Skipped checks do not prove setup is ready.
+# reconcile configured components; skip all setup checks and tasks.
+# skipped checks do not prove setup is ready.
 openclaw agent-system install --skip-setup
 
-# Confirm agent's GitHub identity.
+# confirm agent's GITHUB identity.
 openclaw agent-system tool gh -- api user --jq .login
 
-# Inspect configured automations and installed schedules.
+# inspect configured automations and installed schedules.
 openclaw agent-system automations list
 
-# Read recent backup and update results without rerunning jobs.
+# read recent backup and update results without rerunning jobs.
 openclaw agent-system automations runs backup-agent --limit 10
 openclaw agent-system automations runs update-agent --limit 10
 ```

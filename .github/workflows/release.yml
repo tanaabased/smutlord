@@ -23,7 +23,7 @@ jobs:
         run: bun install --frozen-lockfile --ignore-scripts
       - name: Run linter
         run: bun run lint
-      - name: Run unit tests
+      - name: Run unit, component and static tests
         run: bun run test
       - name: Publish repository
         uses: tanaabased/actions/publish-repo@v1

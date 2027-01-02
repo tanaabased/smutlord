@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { accessSync, readFileSync } from 'node:fs';
+import { accessSync, readFileSync, readdirSync, statSync } from 'node:fs';
 
 import { YAML } from 'bun';
 
@@ -23,7 +23,17 @@ const allowedSigners = readFileSync(
 );
 
 describe('manifest static safety invariants', () => {
-  it('should keep workflow and automation execution in OpenClaw', () => {
+  it('should keep every setup task entrypoint executable', () => {
+    const scripts = readdirSync(new URL('../scripts/', import.meta.url)).filter((name) =>
+      /^setup-.+-task\.js$/u.test(name),
+    );
+    assert.notEqual(scripts.length, 0);
+    for (const script of scripts) {
+      assert.notEqual(statSync(new URL(`../scripts/${script}`, import.meta.url)).mode & 0o111, 0);
+    }
+  });
+
+  it('should keep workflow and automation execution in OPENCLAW', () => {
     assert.deepEqual(manifest.github.runtimes, ['openclaw']);
     for (const automation of automations) {
       assert.deepEqual(automation.runtimes, ['openclaw']);
@@ -47,12 +57,12 @@ describe('manifest static safety invariants', () => {
     }
   });
 
-  it('denies release mutations and keeps worktrees isolated from shared checkouts', () => {
+  it('should deny release mutations and keep worktrees isolated from shared checkouts', () => {
     assert.equal(manifest.github.policy.releases, 'deny');
     assert.deepEqual(manifest.git.worktrees, {});
   });
 
-  it('requires smutlord-specific credential sources', () => {
+  it('should require smutlord-specific credential sources', () => {
     assert.equal(manifest.agent.id, 'smutlord');
     assert.equal(manifest.agent.email['from-environment'], 'EMAIL');
     assert.equal(manifest.github.username, 'smutlord');
@@ -81,7 +91,7 @@ describe('manifest static safety invariants', () => {
     );
   });
 
-  it('should bind Google explicitly to GOG_ACCOUNT instead of the agent email', () => {
+  it('should bind GOOGLE explicitly to GOG_ACCOUNT instead of the agent email', () => {
     assert.equal(manifest.google.account['from-environment'], 'GOG_ACCOUNT');
     assert.equal(manifest.google['oauth-client'], 'GOG_CREDENTIALS_JSON');
     assert.equal(manifest.google['oauth-token'], 'GOG_TOKEN_JSON');

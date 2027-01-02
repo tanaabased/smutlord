@@ -5,7 +5,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 
 const restrictedBuiltinImports = builtinModules
-  // Bun includes its own modules here; only Node builtins require the node: prefix.
+  // only NODE builtins need the node: prefix. BUN also lists its own modules.
   .filter(
     (name) =>
       !name.startsWith('_') &&
@@ -15,7 +15,7 @@ const restrictedBuiltinImports = builtinModules
   )
   .map((name) => ({
     name,
-    message: `Use node:${name} instead of bare builtin imports.`,
+    message: `use node:${name} instead of bare builtin imports.`,
   }));
 
 export default defineConfig([
@@ -60,17 +60,17 @@ export default defineConfig([
         'error',
         {
           selector: "CallExpression[callee.type='Identifier'][callee.name='require']",
-          message: 'Use ESM imports instead of require() in module files.',
+          message: 'use ESM imports instead of require() in module files.',
         },
         {
           selector:
             "AssignmentExpression[left.type='MemberExpression'][left.object.type='Identifier'][left.object.name='module'][left.property.type='Identifier'][left.property.name='exports']",
-          message: 'Use ESM exports instead of module.exports in module files.',
+          message: 'use ESM exports instead of module.exports in module files.',
         },
         {
           selector:
             "AssignmentExpression[left.type='MemberExpression'][left.object.type='Identifier'][left.object.name='exports']",
-          message: 'Use ESM named exports instead of exports.* assignments in module files.',
+          message: 'use ESM named exports instead of exports.* assignments in module files.',
         },
       ],
     },

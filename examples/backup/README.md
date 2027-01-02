@@ -32,7 +32,7 @@ grep -Fx -- '- Name: smutlord' "$workspace/IDENTITY.md" >/dev/null
 test ! -e "$workspace/BOOTSTRAP.md"
 (
   cd "$workspace"
-  # Initialize stores without loading production credentials or setup.
+  # initialize stores without loading production credentials or setup.
   mv .agent-system/agent.yaml "$TMPDIR/backup-agent.yaml"
   trap 'mv "$TMPDIR/backup-agent.yaml" .agent-system/agent.yaml' EXIT
   printf 'schema-version: 1\nagent:\n  id: smutlord\n  name: smutlord\n' > .agent-system/agent.yaml

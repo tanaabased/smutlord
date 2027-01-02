@@ -6,7 +6,7 @@ const { backup } = globalThis.Bun.YAML.parse(
 );
 
 describe('smutlord backup policy (manifest)', () => {
-  it('should require OpenClaw state and respect Git ignore rules', () => {
+  it('should require OPENCLAW state and respect git ignore rules', () => {
     assert.equal(backup['openclaw-state'], 'required');
     assert.equal(backup['git-ignore'], true);
   });
@@ -21,7 +21,7 @@ describe('smutlord backup policy (manifest)', () => {
       'memory/daily/entry.md',
       '.private/notes/entry.md',
     ]) {
-      assert.ok(isIncluded(path), `Missing backup inclusion for ${path}`);
+      assert.ok(isIncluded(path), `missing backup inclusion for ${path}`);
     }
     for (const path of [
       '.scratch/probe',
@@ -29,7 +29,7 @@ describe('smutlord backup policy (manifest)', () => {
       'node_modules/package/index.js',
       '.agent-system/backups/old.tar.gz',
     ]) {
-      assert.ok(!isIncluded(path), `Unexpected backup inclusion for ${path}`);
+      assert.ok(!isIncluded(path), `unexpected backup inclusion for ${path}`);
     }
   });
 });

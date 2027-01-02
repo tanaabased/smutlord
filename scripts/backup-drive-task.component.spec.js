@@ -15,8 +15,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const script = fileURLToPath(new URL('../scripts/backup-drive-task.sh', import.meta.url));
-const fixture = fileURLToPath(new URL('./backup-nightly-fixture.js', import.meta.url));
+const script = fileURLToPath(new URL('./backup-drive-task.sh', import.meta.url));
+const fixture = fileURLToPath(new URL('./backup-drive-task-fixture.js', import.meta.url));
 const old = 'smutlord-nightly-2026-11-12T08-00-00-000Z-00000000-0000-4000-8000-000000000000.tar.gz';
 const link = old.replace('11-12T', '11-11T');
 const manual = old.replace('smutlord-nightly-', 'smutlord-');

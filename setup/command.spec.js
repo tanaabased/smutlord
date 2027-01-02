@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { run } from '../command.js';
+import { run } from './command.js';
 
 describe('setup/command', () => {
   for (const [code, message] of [

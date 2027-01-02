@@ -17,7 +17,7 @@ credentials belong to [Agent System](https://github.com/tanaabased/openclaw-agen
 ## Setup
 
 ```bash
-# should register the checked-out repository with lowercase machine id and reviewed display name
+# should register the checked-out repository with lowercase machine ID and reviewed display name
 set -o pipefail
 cp "$GITHUB_WORKSPACE/IDENTITY.md" "${TMPDIR}/IDENTITY.before.md"
 openclaw agents add smutlord --workspace "$GITHUB_WORKSPACE" --non-interactive --json | tee "${TMPDIR}/agent.json"
@@ -39,7 +39,7 @@ openclaw agents list --json | jq -e 'any(.[]; .id == "smutlord")'
 # should report smutlord identity from the workspace
 jq -e '.agentId == "smutlord" and .identity.name == "smutlord" and .identity.avatar == "assets/icon-large.png"' "${TMPDIR}/identity.json"
 
-# should validate the resulting OpenClaw configuration
+# should validate the resulting OPENCLAW configuration
 openclaw config validate --json | jq -e '.valid == true'
 
 # should preserve the reviewed identity file byte-for-byte

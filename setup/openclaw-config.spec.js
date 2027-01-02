@@ -66,7 +66,7 @@ describe('setup/openclaw-config', () => {
     ]);
   });
 
-  it('should remove only Canon skill discovery', () => {
+  it('should remove only CANON skill discovery', () => {
     const patch = buildPatch({
       skills: {
         load: { extraDirs: ['~/tanaab/canon/skills', '/opt/shared-skills'] },
@@ -89,7 +89,7 @@ describe('setup/openclaw-config', () => {
     assert.equal(patch.tools, undefined);
   });
 
-  it('should converge without changing shared hook and Workshop preferences', () => {
+  it('should converge without changing shared hook and WORKSHOP preferences', () => {
     for (const [enabled, mode] of [
       [false, 'off'],
       [true, 'auto'],

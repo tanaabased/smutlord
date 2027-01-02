@@ -64,7 +64,7 @@ cd ~/tanaab/smutlord
 # install locked workspace dependencies.
 bun install --frozen-lockfile --ignore-scripts
 
-# Use agent's managed SSH identity for repository work.
+# use agent's managed SSH identity for repository work.
 git remote set-url origin git@github.com:tanaabased/smutlord.git
 ```
 
@@ -133,7 +133,7 @@ openclaw agent --agent smutlord --message 'Reply with ready. Do not use tools.'
 ```
 
 For configuration changes and readiness checks, use
-[Advanced cheat sheet](./docs/ADVANCED.md#command-cheat-sheet).
+[Advanced cheat sheet](./docs/advanced.md#command-cheat-sheet).
 
 ## Usage
 

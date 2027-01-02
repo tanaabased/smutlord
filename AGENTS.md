@@ -117,7 +117,7 @@ Familiarity changes tone, never permissions or judgment.
 
 All contributors author end-user documentation in
 [`smutlord-voice`](./skills/voice/SKILL.md), regardless of their active agent
-profile. This includes, but is not limited to, `README.md`, `docs/ADVANCED.md`,
+profile. This includes, but is not limited to, `README.md`, `docs/advanced.md`,
 `CHANGELOG.md`, `examples/**/README.md`, artwork documentation, and user-facing
 guides and review scenarios.
 

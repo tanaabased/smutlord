@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const script = fileURLToPath(new URL('../scripts/update-agent.sh', import.meta.url));
-const legacy = fileURLToPath(new URL('../scripts/update-agent-task.js', import.meta.url));
+const script = fileURLToPath(new URL('./update-agent.sh', import.meta.url));
+const legacy = fileURLToPath(new URL('./update-agent-task.js', import.meta.url));
 const commands = [
   ['managed-git', 'pull --ff-only'],
   ['managed-git', 'rev-parse --short HEAD'],
@@ -91,7 +91,7 @@ fi
     [2, 'Dependencies', ['Repository'], ['Install']],
     [3, 'Install', ['Repository', 'Dependencies'], []],
   ]) {
-    it(`should report ${label} failure and propagate its exit status`, async () => {
+    it(`should report ${label.toLowerCase()} failure and propagate its exit status`, async () => {
       const expected = commands.slice(0, index + 1).map((command) => command.join(' '));
       const result = await run(expected.at(-1));
       assert.equal(result.status, 17, result.stderr);

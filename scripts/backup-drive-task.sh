@@ -2,8 +2,8 @@
 set -euo pipefail
 umask 077
 
-[[ $# == 0 ]] || { echo 'Nightly backup accepts no arguments.' >&2; exit 1; }
-: "${AGENT_SYSTEM_GOG:?Run through the managed Agent System automation.}"
+[[ $# == 0 ]] || { echo 'nightly backup accepts no arguments.' >&2; exit 1; }
+: "${AGENT_SYSTEM_GOG:?run through the managed AGENT SYSTEM automation.}"
 command -v jq >/dev/null || { echo 'jq missing; run managed setup before activating nightly backup.' >&2; exit 1; }
 folder=1L21gQkLgTmCZ05UQqV9-zp5n0lp22EMH
 stage=create
@@ -13,9 +13,9 @@ finish() {
   trap - EXIT
   if [[ $result != 0 ]]; then
     if $delivered; then
-      echo "Backup delivered; $stage failed." >&2
+      echo "backup delivered; $stage failed." >&2
     else
-      echo "Backup not delivered; $stage failed. Local archives retained." >&2
+      echo "backup not delivered; $stage failed. local archives retained." >&2
     fi
   fi
   exit "$result"
@@ -23,7 +23,7 @@ finish() {
 trap finish EXIT
 trap 'exit 1' INT TERM
 
-# Create owns capture selection and archive verification.
+# backup create owns capture selection and archive verification.
 created=$(openclaw agent-system backup create --json)
 archive=$(jq -er 'select(.status == "created" and .agentId == "smutlord") | .archive | strings' <<< "$created")
 output=$(jq -er '.settings.output | strings' <<< "$created")
@@ -39,7 +39,7 @@ mv "$archive" "$output/$nightly"
 archive=$output/$nightly
 
 stage=upload
-# Keep the existing private destination requirement, not a second integrity check.
+# verify destination privacy before upload.
 "$AGENT_SYSTEM_GOG" drive get "$folder" --fields id,mimeType,driveId,capabilities,permissions |
   jq -e --arg folder "$folder" '.file | .id == $folder and
     .mimeType == "application/vnd.google-apps.folder" and (.driveId | not) and
@@ -57,7 +57,7 @@ for path in "$output"/smutlord-nightly-*.tar.gz; do
   rm -- "$path"
 done
 
-# Preserve the existing five-owned-nightly-file rotation, never broaden its namespace.
+# keep five owned nightly files within the existing namespace.
 stage='remote retention'
 files='[]'
 page=''
@@ -91,11 +91,11 @@ remove=$(jq -r --arg id "$remote" '[.[] | select(.id != $id)][4:] | .[].id' <<< 
 while IFS= read -r id; do
   [[ -n $id ]] || continue
   expected=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .name' <<< "$owned")
-  # Recheck ownership and destination immediately before the existing destructive operation.
+  # recheck ownership and destination immediately before deletion.
   "$AGENT_SYSTEM_GOG" drive get "$id" --fields id,name,mimeType,parents,ownedByMe,trashed |
     jq -e --arg id "$id" --arg expected "$expected" --arg folder "$folder" --arg pattern "^smutlord-nightly-$pattern$" '
       .file | .id == $id and .name == $expected and .ownedByMe == true and .trashed != true and
       .mimeType == "application/gzip" and .parents == [$folder] and (.name | test($pattern))' >/dev/null
   "$AGENT_SYSTEM_GOG" drive delete "$id" --force >/dev/null
 done <<< "$remove"
-printf 'Backup delivered; local nightly archives removed; remote retention completed.\n'
+printf 'backup delivered; local nightly archives removed; remote retention completed.\n'

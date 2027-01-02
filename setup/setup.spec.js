@@ -1,22 +1,11 @@
 import assert from 'node:assert/strict';
-import { readdirSync, statSync } from 'node:fs';
 
 import { homebrewEnvironment, sqliteVectorPackage } from './brew-dependencies.js';
 import { canonPluginInspectionHealthy, configPathUnset } from './canon-plugin.js';
 import { pluginInspectionHealthy } from './plugin.js';
 
 describe('setup helper', () => {
-  it('should keep every setup task entrypoint executable', () => {
-    const scripts = readdirSync(new URL('../scripts/', import.meta.url)).filter((name) =>
-      /^setup-.+-task\.js$/u.test(name),
-    );
-    assert.notEqual(scripts.length, 0);
-    for (const script of scripts) {
-      assert.notEqual(statSync(new URL(`../scripts/${script}`, import.meta.url)).mode & 0o111, 0);
-    }
-  });
-
-  it('should preserve Agent System routing for Homebrew child commands', () => {
+  it('should preserve AGENT SYSTEM routing for HOMEBREW child commands', () => {
     const result = homebrewEnvironment({
       AGENT_SYSTEM_EXEC_AUTHORITY: 'authority',
       AGENT_SYSTEM_EXEC_CAPABILITY: 'capability',
@@ -30,7 +19,7 @@ describe('setup helper', () => {
     assert.equal(result.PRESERVE, 'yes');
   });
 
-  it('should select platform-specific SQLite vector packages', () => {
+  it('should select platform-specific SQLITE vector packages', () => {
     assert.equal(sqliteVectorPackage('darwin', 'arm64'), 'sqlite-vec-darwin-arm64');
     assert.equal(sqliteVectorPackage('darwin', 'x64'), 'sqlite-vec-darwin-x64');
     assert.throws(() => sqliteVectorPackage('linux', 'x64'), /unavailable for linux-x64/u);
@@ -60,7 +49,7 @@ describe('setup helper', () => {
     );
   });
 
-  it('should accept only a loaded Canon dist link with a matching receipt and skills', () => {
+  it('should accept only a loaded CANON dist link with a matching receipt and skills', () => {
     const canon = '/Users/smutlord/tanaab/canon';
     const dist = `${canon}/dist`;
     const plugin = { id: 'tanaab', enabled: true, status: 'loaded', rootDir: dist };

@@ -8,12 +8,12 @@ const steps = outcomes.filter((row) => row.component === 'setup');
 for (const id of setup)
   assert.ok(
     steps.some((row) => row.stepId === id),
-    'Missing setup step: ' + id,
+    'missing setup step: ' + id,
   );
 for (const row of steps)
   assert.ok(
     ['updated', 'unchanged'].includes(row.status),
-    'Unexpected setup result: ' + row.stepId,
+    'unexpected setup result: ' + row.stepId,
   );
 const plugin = outcomes.findIndex(
   (row) =>
@@ -21,4 +21,4 @@ const plugin = outcomes.findIndex(
     row.code === 'codex-plugin-installed' &&
     row.status === 'created',
 );
-assert.ok(plugin >= 0 && plugin < outcomes.indexOf(steps[0]), 'Install Codex before host setup');
+assert.ok(plugin >= 0 && plugin < outcomes.indexOf(steps[0]), 'install CODEX before host setup');

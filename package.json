@@ -13,9 +13,6 @@
   },
   "private": true,
   "type": "module",
-  "dependencies": {
-    "@lickle/lock": "0.0.1"
-  },
   "devDependencies": {
     "@tanaab/canon": "1.1.0",
     "@lando/leia": "2.0.0",
@@ -32,8 +29,10 @@
     "lint": "bun run lint:eslint && bun run lint:examples && bun run lint:skills && bun run format:check",
     "lint:eslint": "bun run --bun eslint .",
     "lint:examples": "bun scripts/validate-examples-task.js",
-    "test": "bun run test:unit",
-    "test:unit": "bun --bun mocha \"{backup,setup,command-report,update,skills}/**/*.spec.js\"",
+    "test": "bun run test:unit && bun run test:component && bun run test:static",
+    "test:unit": "bun --bun mocha \"{backup,scripts,setup,skills}/**/*.spec.js\" --exclude \"**/*.{component,static}.spec.js\"",
+    "test:component": "bun --bun mocha \"{backup,scripts,setup,skills}/**/*.component.spec.js\"",
+    "test:static": "bun --bun mocha \"{backup,scripts,setup,skills}/**/*.static.spec.js\"",
     "lint:skills": "bun node_modules/@tanaab/canon/skills/skill-advisor/scripts/validate-skill.js --org tanaab --namespace smutlord --skill-dir skills/voice && bun node_modules/@tanaab/canon/skills/skill-advisor/scripts/validate-skill.js --org tanaab --namespace smutlord --skill-dir skills/russian-roulette && bun node_modules/@tanaab/canon/skills/skill-advisor/scripts/validate-skill.js --org tanaab --namespace smutlord --skill-dir skills/skill-author"
   }
 }

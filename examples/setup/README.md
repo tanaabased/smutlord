@@ -26,9 +26,9 @@ not a `memory status` probe against the running Gateway.
 ## Setup
 
 ```bash
-# should store smutlord's 1password service account credential in the isolated profile
+# should store smutlord's 1PASSWORD service account credential in the isolated profile
 test -n "${OP_SERVICE_ACCOUNT_TOKEN:-}" || {
-  printf 'Missing SMUTLORDKEY credential for setup.\n' >&2
+  printf 'missing SMUTLORDKEY credential for setup.\n' >&2
   exit 1
 }
 openclaw agent-system credentials set op --from-env
@@ -52,14 +52,14 @@ bun --eval '
   console.log(JSON.stringify({ setup, models: manifest.models, runtime: manifest.agent.runtime }));
 ' > "${TMPDIR}/setup-expected.json"
 
-# should check fresh-install prerequisites before Gateway starts
+# should check fresh-install prerequisites before GATEWAY starts
 set -euo pipefail
-trap 'printf "Setup fixture preparation failed at line %s; check preceding command output.\n" "$LINENO" >&2' ERR
+trap 'printf "setup fixture preparation failed at line %s; check preceding command output.\n" "$LINENO" >&2' ERR
 cd "$GITHUB_WORKSPACE"
 test ! -e "$HOME/tanaab/canon"
 openclaw plugins list --json | jq -e 'all(.plugins[]; .id != "codex")'
 
-# should start isolated Gateway for consented enrollment verification
+# should start isolated GATEWAY for consented enrollment verification
 openclaw config set cron.enabled false --strict-json
 openclaw-gateway start
 ```
@@ -71,7 +71,7 @@ openclaw-gateway start
 cd "$GITHUB_WORKSPACE"
 openclaw agent-system install --yes --json > "${TMPDIR}/setup-install.json" 2>/dev/null || {
   install_status=$?
-  printf 'Cold install exited with status %s; check Report example failure for safe install evidence.\n' "$install_status" >&2
+  printf 'cold install exited with status %s; check Report example failure for safe install evidence.\n' "$install_status" >&2
   exit "$install_status"
 }
 jq -e '
@@ -79,17 +79,17 @@ jq -e '
   .blocked == null and ((.unattempted // []) | length == 0)
 ' "${TMPDIR}/setup-install.json"
 
-# should bind verified GitHub identity during cold install
+# should bind verified GITHUB identity during cold install
 jq -e '
   any(.outcomes[];
     .component == "github" and
     (.code == "set-openclaw-github-profile" or .code == "openclaw-github-binding-unchanged"))
 ' "${TMPDIR}/setup-install.json"
 
-# should run declared steps after installing Codex
+# should run declared steps after installing CODEX
 bun "$GITHUB_WORKSPACE/setup/check-install.js" "${TMPDIR}/setup-install.json" "${TMPDIR}/setup-expected.json"
 
-# should provide working ShellCheck after host setup
+# should provide working shellcheck after host setup
 shellcheck --version
 
 # should enable shared private recall
@@ -100,7 +100,7 @@ openclaw config get plugins.entries.active-memory --json | jq -e '.enabled and .
 test -d "$GITHUB_WORKSPACE/memory"
 test -f "$GITHUB_WORKSPACE/MEMORY.md"
 
-# should load Canon skills from linked plugin build
+# should load CANON skills from linked plugin build
 git -C "$HOME/tanaab/canon" remote get-url origin | grep -Fx 'git@github.com:tanaabased/canon.git'
 openclaw plugins inspect tanaab --runtime --json | jq -e --arg dist "$HOME/tanaab/canon/dist" '
   .plugin.id == "tanaab" and

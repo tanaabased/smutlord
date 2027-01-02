@@ -8,7 +8,7 @@ export function homebrewEnvironment(environment = process.env) {
 
 export function sqliteVectorPackage(platform = process.platform, arch = process.arch) {
   if (platform !== 'darwin' || !['arm64', 'x64'].includes(arch)) {
-    throw new Error(`SQLite vector support is unavailable for ${platform}-${arch}.`);
+    throw new Error(`SQLITE vector support is unavailable for ${platform}-${arch}.`);
   }
   return `sqlite-vec-darwin-${arch}`;
 }

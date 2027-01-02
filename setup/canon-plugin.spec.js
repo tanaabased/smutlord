@@ -108,7 +108,7 @@ describe('setup/canon-plugin', () => {
     assert.deepEqual(state.effects, []);
   });
 
-  it('should not remove the old path when OpenClaw did not register the new link', () => {
+  it('should not remove the old path when OPENCLAW did not register the new link', () => {
     const { state, ops } = fixture([canon]);
     ops.install = () => {};
     assert.throws(() => reconcileCanonPlugin(canon, ops), /not linked/u);

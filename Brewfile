@@ -1,4 +1,4 @@
-# smutlord's dependencies, reconciled by Agent System's brew-dependencies setup step.
+# smutlord's dependencies, reconciled by AGENT SYSTEM's brew-dependencies setup step.
 
 tap "openclaw/tap", trusted: true
 

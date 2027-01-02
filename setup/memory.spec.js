@@ -8,7 +8,7 @@ for (const [arch, pkg] of [
   const vectorExtensionPath = sqliteVectorExtensionPath('/fixture', 'darwin', arch);
   const options = { home: '/fixture', canonPath: '/fixture/canon', vectorExtensionPath };
   describe('memory setup on ' + arch, () => {
-    it('prepares fresh shared and private recall without requiring another agent', () => {
+    it('should prepare fresh shared and private recall without requiring another agent', () => {
       const patch = setupPatch({}, options);
       assert.equal(vectorExtensionPath, '/fixture/sqlite-vec-' + pkg + '/vec0.dylib');
       assert.deepEqual(patch.memory.search, { enabled: true, rememberAcrossConversations: true });
@@ -24,7 +24,7 @@ for (const [arch, pkg] of [
       assert.deepEqual(search.sources, ['memory', 'sessions']);
       assert.equal(configPatchSatisfied(patch, setupPatch(patch, options)), true);
     });
-    it('repairs only disabled prerequisites without touching other agents or plugin options', () => {
+    it('should repair only disabled prerequisites without touching other agents or plugin options', () => {
       const current = {
         memory: { search: { enabled: true, rememberAcrossConversations: false } },
         agents: { entries: { other: { memory: { search: { enabled: false } } } } },
@@ -41,7 +41,7 @@ for (const [arch, pkg] of [
       assert.deepEqual(Object.keys(patch.agents.entries), ['smutlord']);
       assert.deepEqual(current, before);
     });
-    it('detects disabled recall mode and converges without overriding active modes', () => {
+    it('should detect disabled recall mode and converge without overriding active modes', () => {
       const current = setupPatch({}, options);
       const config = current.plugins.entries['active-memory'].config;
       config.mode = 'off';
