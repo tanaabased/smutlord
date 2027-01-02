@@ -94,7 +94,7 @@ shellcheck --version
 
 # should enable shared private recall
 openclaw config get memory.search --json | jq -e '.enabled and .rememberAcrossConversations'
-openclaw config get plugins.entries.active-memory --json | jq -e '.enabled and .config.enabled'
+openclaw config get plugins.entries.active-memory --json | jq -e '.enabled and .config.enabled and .config.mode != "off"'
 
 # should create the private workspace memory files
 test -d "$GITHUB_WORKSPACE/memory"
@@ -110,6 +110,11 @@ openclaw plugins inspect tanaab --runtime --json | jq -e --arg dist "$HOME/tanaa
   .install.source == "path" and
   .install.sourcePath == $dist and
   (.install.acceptedSurface.skills | type == "array" and length > 0)
+'
+
+# should make skill author’s advisor available to smutlord
+openclaw skills info tanaab-skill-advisor --agent smutlord --json | jq -e '
+  .name == "tanaab-skill-advisor" and .eligible and .modelVisible
 '
 
 # should bind manifest-declared models and default effort to their runtime

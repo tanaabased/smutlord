@@ -47,6 +47,18 @@ describe('setup/canon-plugin', () => {
     assert.equal(checkCanonPlugin({ plugin, install: { sourcePath: canon } }, canon), true);
   });
 
+  it('should repair an explicitly empty skill surface on an existing link', () => {
+    const { state, ops } = fixture([dist]);
+    state.inspection = {
+      plugin: { id: 'tanaab', enabled: true, status: 'loaded', rootDir: dist },
+      install: { source: 'path', sourcePath: dist, acceptedSurface: { skills: [] } },
+    };
+    assert.equal(checkCanonPlugin(state.inspection, canon), false);
+    reconcileCanonPlugin(canon, ops);
+    assert.equal(checkCanonPlugin(state.inspection, canon), true);
+    assert.ok(state.effects.includes('link'));
+  });
+
   it('should reject missing, inactive, or incorrectly located plugins', () => {
     const plugin = { id: 'tanaab', rootDir: dist, status: 'loaded', enabled: true };
     assert.equal(checkCanonPlugin(null, canon), false);

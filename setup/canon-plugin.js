@@ -27,16 +27,24 @@ function requireCanon() {
   return canon;
 }
 
-export function canonPluginInspectionHealthy(inspection, canon) {
-  const dist = join(canon, 'dist');
+function loadedDistribution(inspection, canon) {
   return (
     pluginInspectionHealthy(inspection, 'tanaab') &&
     inspection.plugin.status === 'loaded' &&
-    inspection.plugin.rootDir === dist &&
+    inspection.plugin.rootDir === join(canon, 'dist')
+  );
+}
+
+function hasSkills(skills) {
+  return Array.isArray(skills) && skills.length > 0;
+}
+
+export function canonPluginInspectionHealthy(inspection, canon) {
+  return (
+    loadedDistribution(inspection, canon) &&
     inspection.install?.source === 'path' &&
-    inspection.install.sourcePath === dist &&
-    Array.isArray(inspection.install.acceptedSurface?.skills) &&
-    inspection.install.acceptedSurface.skills.length > 0
+    inspection.install.sourcePath === join(canon, 'dist') &&
+    hasSkills(inspection.install.acceptedSurface?.skills)
   );
 }
 
@@ -70,11 +78,8 @@ function registration(canon, read) {
 }
 
 export function checkCanonPlugin(inspection = inspectPlugin('tanaab'), canon = canonPath()) {
-  return (
-    pluginInspectionHealthy(inspection, 'tanaab') &&
-    inspection.plugin.status === 'loaded' &&
-    inspection.plugin.rootDir === join(canon, 'dist')
-  );
+  const skills = inspection?.install?.acceptedSurface?.skills;
+  return loadedDistribution(inspection, canon) && (skills === undefined || hasSkills(skills));
 }
 
 export function applyCanonPlugin() {

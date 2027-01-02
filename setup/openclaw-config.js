@@ -104,6 +104,7 @@ export function setupPatch(current, options) {
   const active = {};
   if (plugin?.enabled !== true) active.enabled = true;
   if (plugin?.config?.enabled !== true) active.config = { enabled: true };
+  if (plugin?.config?.mode === 'off') active.config = { ...active.config, mode: 'escalate' };
   if (Object.keys(active).length) patch.plugins = { entries: { 'active-memory': active } };
   return patch;
 }

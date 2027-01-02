@@ -49,8 +49,9 @@ on [OpenClaw](https://openclaw.ai).
 
 ## Quickstart
 
-Install or upgrade to [latest Agent System release](https://github.com/tanaabased/openclaw-agent-system/releases/latest)
-before running these commands. See [installation instructions](https://github.com/tanaabased/openclaw-agent-system#installation).
+Install [Agent System from `main`](https://github.com/tanaabased/openclaw-agent-system/blob/main/DEVELOPMENT.md#install-from-source)
+before running these commands. Release `v0.10.0` rejects `github.issue-assignment.assignees`
+in this workspace.
 
 Run as OpenClaw user with `smutlord`'s 1Password service account token ready.
 Keep Agent System commands in this checkout; manifest lives here.
@@ -60,7 +61,7 @@ mkdir -p ~/tanaab
 git clone https://github.com/tanaabased/smutlord.git ~/tanaab/smutlord
 cd ~/tanaab/smutlord
 
-# Install locked workspace dependencies, including backup runner.
+# install locked workspace dependencies.
 bun install --frozen-lockfile --ignore-scripts
 
 # Use agent's managed SSH identity for repository work.
@@ -212,6 +213,10 @@ Find published versions in [GitHub releases](https://github.com/tanaabased/smutl
 
 - [`@smutlord`](https://github.com/smutlord)
 - [@pirog](https://github.com/pirog)
+
+## Security
+
+[Report vulnerabilities privately](./SECURITY.md). Keep details out of public issues and pull requests.
 
 ## Contributors
 

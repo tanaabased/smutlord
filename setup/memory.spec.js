@@ -41,5 +41,23 @@ for (const [arch, pkg] of [
       assert.deepEqual(Object.keys(patch.agents.entries), ['smutlord']);
       assert.deepEqual(current, before);
     });
+    it('detects disabled recall mode and converges without overriding active modes', () => {
+      const current = setupPatch({}, options);
+      const config = current.plugins.entries['active-memory'].config;
+      config.mode = 'off';
+      config.timeoutMs = 2500;
+      const repair = setupPatch(current, options);
+      assert.equal(configPatchSatisfied(current, repair), false);
+      assert.deepEqual(repair.plugins.entries['active-memory'], { config: { mode: 'escalate' } });
+      Object.assign(config, repair.plugins.entries['active-memory'].config);
+      assert.equal(configPatchSatisfied(current, setupPatch(current, options)), true);
+      config.mode = 'always';
+      assert.equal(setupPatch(current, options).plugins, undefined);
+      Object.assign(config, { enabled: false, mode: 'off' });
+      assert.deepEqual(setupPatch(current, options).plugins.entries['active-memory'].config, {
+        enabled: true,
+        mode: 'escalate',
+      });
+    });
   });
 }
