@@ -1,14 +1,29 @@
 ## {{ UNRELEASED_VERSION }} - [{{ UNRELEASED_DATE }}]({{ UNRELEASED_LINK }})
 
-### Changes
+### Upgrade notes
 
-- Setup enables shared Active Memory, memory search and cross-conversation recall
-  even when switched off. Other agents inheriting shared settings may gain
-  recall across their own private chats. Review host policy before Install. [#138](https://github.com/tanaabased/smutlord/issues/138)
+- Install [Agent System from `main`](https://github.com/tanaabased/openclaw-agent-system/blob/main/DEVELOPMENT.md#install-from-source) before upgrading because `v0.10.0` rejects `github.issue-assignment.assignees`.
+- Review host policy before Install re-enables shared Active Memory, memory search and recall across each inheriting agent’s own private chats. [#138](https://github.com/tanaabased/smutlord/issues/138)
 
-### Bug Fixes
+### Features
 
-- Matched independent review feedback reply sign-offs to issue feedback reply sign-offs. [#140](https://github.com/tanaabased/smutlord/issues/140)
+- Added independent PR reviews with full checks for PRs by `@5acredflame` and scope checks for other authors. [#128](https://github.com/tanaabased/smutlord/pull/128) [721d1d4](https://github.com/tanaabased/smutlord/commit/721d1d4ff84d5bdebccdb910f6267d22359943ed)
+- Expanded bug pickup across `tanaabased/*`, prioritizing actionable Agent System bugs. [#111](https://github.com/tanaabased/smutlord/pull/111)
+- Made `$smutlord-russian-roulette` available on demand alongside Sunday reviews. [#118](https://github.com/tanaabased/smutlord/pull/118)
+
+### Improvements
+
+- Assigned PRs opened by `smutlord` to `@pirog` and requested review from `@5acredflame`. [#128](https://github.com/tanaabased/smutlord/pull/128) [721d1d4](https://github.com/tanaabased/smutlord/commit/721d1d4ff84d5bdebccdb910f6267d22359943ed)
+- Changed setup to build Canon’s plugin and link `~/tanaab/canon/dist` in OpenClaw. [#135](https://github.com/tanaabased/smutlord/pull/135)
+- Moved `$smutlord-skill-author` to Canon’s `$tanaab-skill-advisor` for shared templates and validation. [#139](https://github.com/tanaabased/smutlord/pull/139)
+- Refined Russian-influenced cadence for everyday replies, even without loading `$smutlord-voice`. [#124](https://github.com/tanaabased/smutlord/pull/124) [#128](https://github.com/tanaabased/smutlord/pull/128)
+- Simplified nightly `update-agent` runs to skip Doctor after installation. [#123](https://github.com/tanaabased/smutlord/pull/123)
+- Switched default, medium and high profiles to `openai/gpt-6.3-astra`, keeping `openai/gpt-6.2-sol` for low. [#135](https://github.com/tanaabased/smutlord/pull/135)
+
+### Bug fixes
+
+- Fixed setup checks that accepted Canon plugins reporting zero skills. [#138](https://github.com/tanaabased/smutlord/issues/138)
+- Matched independent review feedback sign-offs to issue feedback sign-offs. [#140](https://github.com/tanaabased/smutlord/issues/140)
 
 ## v1.1.0 - [November 22, 2026](https://github.com/tanaabased/smutlord/releases/tag/v1.1.0)
 
